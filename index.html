@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Vacaciones - Restaurantes</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#003c8f">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+
+<body>
+    <!-- SPLASH SCREEN -->
+    <div id="splash">
+        <div class="splash-content">
+            <img src="icons/icon-192.png" alt="Logo app">
+            <h1>Gestión de Vacaciones</h1>
+            <p>Cargando aplicación...</p>
+        </div>
+    </div>
+
+    <header>
+        <h1>Gestión de Vacaciones</h1>
+    </header>
+
+    <section id="restaurantes">
+        <h2>Selecciona un restaurante</h2>
+        <button class="rest-btn" data-restaurante="CAMBARA">CAMBARA</button>
+        <button class="rest-btn" data-restaurante="TASQUITA">TASQUITA</button>
+        <button class="rest-btn" data-restaurante="TABERNILLA">TABERNILLA</button>
+        <button class="rest-btn" data-restaurante="SALAO">SALAO</button>
+        <button class="rest-btn" data-restaurante="BARLOVENTO">BARLOVENTO</button>
+        <button class="rest-btn" data-restaurante="PEZ WANDA">PEZ WANDA</button>
+        <button class="rest-btn" data-restaurante="KRAKEN">KRAKEN</button>
+        <button class="rest-btn" data-restaurante="BELUGA">BELUGA</button>
+    </section>
+    
+    <section id="calendario-container" class="oculto">
+        <h2 id="titulo-rest"></h2>
+
+        <div class="navegacion">
+            <button id="prev">◀</button>
+            <span id="mes-ano"></span>
+            <button id="next">▶</button>
+        </div>
+
+        <!-- DÍAS DE LA SEMANA (Lunes–Domingo) -->
+        <div id="weekdays">
+            <div>L</div>
+            <div>M</div>
+            <div>X</div>
+            <div>J</div>
+            <div>V</div>
+            <div>S</div>
+            <div>D</div>
+        </div>
+
+        <div id="calendario"></div>
+
+        <h3>Vacaciones registradas</h3>
+        <table id="tabla-vacaciones">
+            <thead>
+                <tr>
+                    <th>Empleado</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+
+    <!-- MODAL -->
+    <div id="modalVacaciones" class="modal">
+        <div class="modal-content">
+            <h3>Registrar vacaciones</h3>
+            <input type="text" id="nombreEmpleado" placeholder="Nombre del empleado">
+            <button class="btn-guardar" id="guardarBtn">Guardar</button>
+            <button class="btn-cerrar" id="cerrarBtn">Cancelar</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+    <!-- Registro del Service Worker (PWA) -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .catch(err => console.log('SW error', err));
+        }
+    </script>
+        <script src="script.js"></script>
+
+        <!-- Desactivar Service Worker mientras desarrollo
+        <script>
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('service-worker.js')
+                    .catch(err => console.log('SW error', err));
+            }
+        </script>
+        -->
+    </body>
+    </html>    
+</body>
+</html>
+
