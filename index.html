@@ -78,7 +78,7 @@
             </thead>
             <tbody></tbody>
         </table>
-        
+   
     </section>
 
     <!-- MODAL -->
@@ -98,20 +98,8 @@
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('service-worker.js')
                 .catch(err => console.log('SW error', err));
-        }
-    </script>
-
-
-        <!-- Desactivar Service Worker mientras desarrollo
-        <script>
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('service-worker.js')
-                    .catch(err => console.log('SW error', err));
-            }
-        </script>
-        -->
-    </body>
-    </html>    
+        }</script>
 </body>
 </html>
+
 
