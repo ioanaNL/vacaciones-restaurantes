@@ -315,41 +315,71 @@ document.getElementById("guardarBtn").onclick = () => {
 
 
 function renderTabla() {
-  const tbody = document.querySelector("#tabla-vacaciones tbody");
-  tbody.innerHTML = "";
+    const tbody = document.querySelector("#tabla-vacaciones tbody");
+    tbody.innerHTML = "";
 
-  const origen = vacaciones[restauranteActual] || [];
+    const origen = vacaciones[restauranteActual] || [];
 
-  // lista con índice real para que editar/eliminar no fallen al filtrar
-  let lista = origen.map((v, idx) => ({ v, idx }));
+    // Grupo por empleado: key = nombre en minúsculas
+    const mapa = {};
 
-  if (terminoBusqueda) {
-    lista = lista.filter((item) =>
-      item.v.empleado.toLowerCase().includes(terminoBusqueda)
-    );
-  }
+    origen.forEach((v, idx) => {
+        // aplicar filtro de buscador si hay término
+        if (terminoBusqueda && !v.empleado.toLowerCase().includes(terminoBusqueda)) {
+            return;
+        }
 
-  lista.forEach((item) => {
-    const v = item.v;
-    const indexReal = item.idx;
-    const color = getColorForEmployee(v.empleado);
+        const key = v.empleado.toLowerCase();
+        if (!mapa[key]) {
+            const color = getColorForEmployee(v.empleado);
+            mapa[key] = {
+                nombre: v.empleado,
+                color,
+                periodos: []
+            };
+        }
+        mapa[key].periodos.push({ v, idx });
+    });
 
-    const fila = document.createElement("tr");
-    fila.innerHTML = `
+    // Crear una fila por empleado
+    Object.values(mapa).forEach(entry => {
+        const fila = document.createElement("tr");
+
+        // Construir HTML de todos los periodos de ese empleado
+        const periodosHtml = entry.periodos
+            .map(item => {
+                const v = item.v;
+                const indexReal = item.idx;
+                const inicioStr = new Date(v.inicio).toLocaleDateString();
+                const finStr = new Date(v.fin).toLocaleDateString();
+
+                return `
+                    <div class="periodo-item">
+                        <span class="periodo-fecha">${inicioStr} – ${finStr}</span>
+                        <span class="periodo-acciones">
+                            <button onclick="editar(${indexReal})">✏</button>
+                            <button onclick="eliminar(${indexReal})">🗑</button>
+                        </span>
+                    </div>
+                `;
+            })
+            .join("");
+
+        
+        fila.innerHTML =`
             <td>
-                <span class="color-dot" style="background:${color}"></span>
-                ${v.empleado}
+                <span class="color-dot" style="background:${entry.color}"></span>
+                ${entry.nombre}
             </td>
-            <td>${new Date(v.inicio).toLocaleDateString()}</td>
-            <td>${new Date(v.fin).toLocaleDateString()}</td>
-            <td>
-                <button onclick="editar(${indexReal})">✏</button>
-                <button onclick="eliminar(${indexReal})">🗑</button>
+            <td colspan="3">
+                ${periodosHtml}
             </td>
         `;
-    tbody.appendChild(fila);
-  });
+
+        tbody.appendChild(fila);
+    });
 }
+
 
 // puntito de color junto al nombre en la tabla (añade esto a tu CSS)
 const styleDot = document.createElement("style");
