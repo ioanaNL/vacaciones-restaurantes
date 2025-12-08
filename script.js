@@ -201,8 +201,9 @@ function pintarVacacionesMes(año, mes) {
   const mapa = {};
 
   listaVac.forEach((v) => {
-    const inicio = new Date(v.inicio);
-    const fin = new Date(v.fin);
+    const inicio = parseFechaLocal(v.inicio);
+const fin = parseFechaLocal(v.fin);
+
     
     let actual = new Date(inicio);
 
@@ -350,8 +351,8 @@ function renderTabla() {
             .map(item => {
                 const v = item.v;
                 const indexReal = item.idx;
-                const inicioStr = new Date(v.inicio).toLocaleDateString();
-                const finStr = new Date(v.fin).toLocaleDateString();
+                const inicioStr = parseFechaLocal(v.inicio).toLocaleDateString();
+                const finStr = parseFechaLocal(v.fin).toLocaleDateString();
 
                 return `
                     <div class="periodo-item">
@@ -398,8 +399,8 @@ document.head.appendChild(styleDot);
 window.editar = (index) => {
   const vac = vacaciones[restauranteActual][index];
   nombreEmpleadoInput.value = vac.empleado;
-  fechaInicio = new Date(vac.inicio);
-  fechaFin = new Date(vac.fin);
+  const inicio = parseFechaLocal(v.inicio);
+  const fin = parseFechaLocal(v.fin);
   editIndex = index;
   abrirModal();
 };
@@ -435,17 +436,27 @@ function calcularDiasUsados(restaurante, empleado, añoObjetivo, excludeIndex = 
         if (excludeIndex !== null && idx === excludeIndex) return;
         if (v.empleado.toLowerCase() !== empleado.toLowerCase()) return;
 
-        const ini = new Date(v.inicio);
-        const fin = new Date(v.fin);
+        const inicio = parseFechaLocal(v.inicio);
+        const fin = parseFechaLocal(v.fin);
         total += contarDiasEnAnio(ini, fin, añoObjetivo);
     });
 
     return total;
 }
-
-function aISO(fecha) {
-  return fecha.toISOString().slice(0, 10);
+// Convierte 'YYYY-MM-DD' a Date en LOCAL, sin UTC
+function parseFechaLocal(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d);
 }
+
+// Convierte Date a 'YYYY-MM-DD' en LOCAL, sin UTC
+function aISO(fecha) {
+    const year  = fecha.getFullYear();
+    const month = String(fecha.getMonth() + 1).padStart(2, '0');
+    const day   = String(fecha.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
 
 
 
