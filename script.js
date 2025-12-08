@@ -1,184 +1,296 @@
 // 👉 Ocultar splash al cargar la página
-window.addEventListener('load', () => {
-    const splash = document.getElementById('splash');
-    if (!splash) return;
-    setTimeout(() => {
-        splash.classList.add('hidden');
-    }, 800); // tiempo que se muestra el splash (ms)
+window.addEventListener("load", () => {
+  const splash = document.getElementById("splash");
+  if (!splash) return;
+  setTimeout(() => {
+    splash.classList.add("hidden");
+  }, 800); // tiempo que se muestra el splash (ms)
 });
 
 let currentMonth = new Date().getMonth();
 let currentYear = new Date().getFullYear();
-let restauranteActual = '';
+let restauranteActual = "";
 
 let fechaInicio = null;
 let fechaFin = null;
 
 let vacaciones = JSON.parse(localStorage.getItem("vacaciones")) || {};
 
+const CUPODIAS_ANUAL = 30;
+
 const modal = document.getElementById("modalVacaciones");
 const nombreEmpleadoInput = document.getElementById("nombreEmpleado");
 let editIndex = null;
 
-// 👉 referencia al contenedor del calendario
-const calendarioContainer = document.getElementById('calendario-container');
+// contenedor calendario
+const calendarioContainer = document.getElementById("calendario-container");
 
-document.querySelectorAll('.rest-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        restauranteActual = btn.dataset.restaurante;
-        document.getElementById('titulo-rest').textContent = restauranteActual;
+// buscador
+const buscadorInput = document.getElementById("buscadorInput");
+let terminoBusqueda = "";
 
-        if (!vacaciones[restauranteActual]) vacaciones[restauranteActual] = [];
+// 🎨 mapa de colores por empleado
+const employeeColors = {};
+const employeeColorPalette = [
+  "#4e79a7", // azul
+  "#59a14f", // verde
+  "#f28e2b", // naranja suave
+  "#af7aa1", // violeta
+  "#76b7b2", // turquesa
+  "#edc948", // amarillo suave
+  "#e15759", // rojo suave
+  "#ff9da7", // rosa
+];
 
-        renderTabla();
+function getColorForEmployee(nombre) {
+  const key = nombre.toLowerCase();
+  if (!employeeColors[key]) {
+    const index =
+      Object.keys(employeeColors).length % employeeColorPalette.length;
+    employeeColors[key] = employeeColorPalette[index];
+  }
+  return employeeColors[key];
+}
 
-        // Mover el calendario justo debajo del botón pulsado
-        btn.insertAdjacentElement('afterend', calendarioContainer);
+// buscador eventos
+if (buscadorInput) {
+  buscadorInput.addEventListener("input", () => {
+    terminoBusqueda = buscadorInput.value.toLowerCase().trim();
+    renderTabla();
+  });
+}
 
-        // Mostrar calendario por si estaba oculto
-        calendarioContainer.classList.remove('oculto');
+document.querySelectorAll(".rest-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    restauranteActual = btn.dataset.restaurante;
+    document.getElementById("titulo-rest").textContent = restauranteActual;
 
-        generarCalendario(currentMonth, currentYear);
+    if (!vacaciones[restauranteActual]) vacaciones[restauranteActual] = [];
 
-        // Scroll suave hasta el calendario
-        calendarioContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    // reset buscador
+    terminoBusqueda = "";
+    if (buscadorInput) buscadorInput.value = "";
+
+    renderTabla();
+
+    // mover calendario justo debajo del botón
+    btn.insertAdjacentElement("afterend", calendarioContainer);
+
+    calendarioContainer.classList.remove("oculto");
+
+    generarCalendario(currentMonth, currentYear);
+
+    calendarioContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 });
 
-document.getElementById('prev').onclick = () => {
-    currentMonth = (currentMonth === 0) ? 11 : currentMonth - 1;
-    if (currentMonth === 11) currentYear--;
-    generarCalendario(currentMonth, currentYear);
+document.getElementById("prev").onclick = () => {
+  currentMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+  if (currentMonth === 11) currentYear--;
+  generarCalendario(currentMonth, currentYear);
 };
 
-document.getElementById('next').onclick = () => {
-    currentMonth = (currentMonth === 11) ? 0 : currentMonth + 1;
-    if (currentMonth === 0) currentYear++;
-    generarCalendario(currentMonth, currentYear);
+document.getElementById("next").onclick = () => {
+  currentMonth = currentMonth === 11 ? 0 : currentMonth + 1;
+  if (currentMonth === 0) currentYear++;
+  generarCalendario(currentMonth, currentYear);
 };
 
 function generarCalendario(mes, año) {
-    const calendario = document.getElementById('calendario');
-    calendario.innerHTML = "";
+  const calendario = document.getElementById("calendario");
+  calendario.innerHTML = "";
 
-    const meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio",
-    "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  const meses = [
+    "Enero",
+    "Febrero",
+    "Marzo",
+    "Abril",
+    "Mayo",
+    "Junio",
+    "Julio",
+    "Agosto",
+    "Septiembre",
+    "Octubre",
+    "Noviembre",
+    "Diciembre",
+  ];
 
-    document.getElementById('mes-ano').textContent = `${meses[mes]} ${año}`;
+  document.getElementById("mes-ano").textContent = `${meses[mes]} ${año}`;
 
-    // Ajuste para que la semana empiece en lunes
-    let primerDia = new Date(año, mes, 1).getDay(); // 0=Domingo
-    primerDia = (primerDia + 6) % 7; // convierte Lunes=0
+  // semana empieza en lunes
+  let primerDia = new Date(año, mes, 1).getDay(); // 0=Domingo
+  primerDia = (primerDia + 6) % 7; // Lunes=0
 
-    const diasMes = new Date(año, mes + 1, 0).getDate();
+  const diasMes = new Date(año, mes + 1, 0).getDate();
 
-    for (let i = 0; i < primerDia; i++) {
-        const empty = document.createElement('div');
-        calendario.appendChild(empty);
-    }
+  for (let i = 0; i < primerDia; i++) {
+    const empty = document.createElement("div");
+    calendario.appendChild(empty);
+  }
 
-    for (let dia = 1; dia <= diasMes; dia++) {
-        const celda = document.createElement('div');
-        celda.classList.add('dia');
-        celda.textContent = dia;
+  for (let dia = 1; dia <= diasMes; dia++) {
+    const celda = document.createElement("div");
+    celda.classList.add("dia");
 
-        const dateISO = `${año}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
-        celda.dataset.date = dateISO;
+    // número del día dentro de span (para poder añadir iconos)
+    celda.innerHTML = `<span class="dia-num">${dia}</span>`;
 
-        celda.onclick = () => seleccionarDia(celda, dia, mes, año);
+    const dateISO = `${año}-${String(mes + 1).padStart(2, "0")}-${String(
+      dia
+    ).padStart(2, "0")}`;
+    celda.dataset.date = dateISO;
 
-        calendario.appendChild(celda);
-    }
+    celda.onclick = () => seleccionarDia(celda, dia, mes, año);
 
-    // Pintar vacaciones guardadas en este mes/año
-    pintarVacacionesMes(año, mes);
+    calendario.appendChild(celda);
+  }
+
+
+  pintarVacacionesMes(año, mes);
 }
 
 function seleccionarDia(celda, dia, mes, año) {
-    const fecha = new Date(año, mes, dia);
+  const fecha = new Date(año, mes, dia);
 
-    if (!fechaInicio) {
-        fechaInicio = fecha;
-        celda.classList.add('seleccionado');
-    } else if (!fechaFin) {
-        if (fecha < fechaInicio) {
-            alert("La fecha final no puede ser anterior a la inicial.");
-            return;
-        }
-        fechaFin = fecha;
-        marcarRangoSeleccionActual();
-        abrirModal();
+  if (!fechaInicio) {
+    fechaInicio = fecha;
+    celda.classList.add("seleccionado");
+  } else if (!fechaFin) {
+    if (fecha < fechaInicio) {
+      alert("La fecha final no puede ser anterior a la inicial.");
+      return;
     }
+    fechaFin = fecha;
+    marcarRangoSeleccionActual();
+    abrirModal();
+  }
 }
 
 function marcarRangoSeleccionActual() {
-    const celdas = document.querySelectorAll(".dia");
-    celdas.forEach(c => c.classList.remove("seleccionado"));
+  const celdas = document.querySelectorAll(".dia");
+  celdas.forEach((c) => c.classList.remove("seleccionado"));
 
-    const startISO = aISO(fechaInicio);
-    const endISO = aISO(fechaFin);
+  const startISO = aISO(fechaInicio);
+  const endISO = aISO(fechaFin);
 
-    celdas.forEach(celda => {
-        const celdaDate = celda.dataset.date;
-        if (celdaDate >= startISO && celdaDate <= endISO) {
-            celda.classList.add("seleccionado");
-        }
-    });
+  celdas.forEach((celda) => {
+    const celdaDate = celda.dataset.date;
+    if (celdaDate >= startISO && celdaDate <= endISO) {
+      celda.classList.add("seleccionado");
+    }
+  });
 }
 
 function pintarVacacionesMes(año, mes) {
-    if (!restauranteActual || !vacaciones[restauranteActual]) return;
-    const celdas = document.querySelectorAll(".dia");
+  if (!restauranteActual || !vacaciones[restauranteActual]) return;
+  const celdas = document.querySelectorAll(".dia");
 
-    celdas.forEach(c => c.classList.remove("rango"));
+  // limpiar estilos anteriores
+  celdas.forEach((c) => {
+    c.classList.remove("rango", "conflicto");
+    c.style.backgroundColor = "";
+    c.style.color = "";
+    c.removeAttribute("title");
+    const warn = c.querySelector(".warning-icon");
+    if (warn) warn.remove();
+  });
 
-    vacaciones[restauranteActual].forEach(v => {
-        const inicio = new Date(v.inicio);
-        const fin = new Date(v.fin);
+  const listaVac = vacaciones[restauranteActual];
 
-        let actual = new Date(inicio);
+  // mapa fecha -> set de empleados
+  const mapa = {};
 
-        while (actual <= fin) {
-            if (actual.getFullYear() === año && actual.getMonth() === mes) {
-                const iso = aISO(actual);
-                const celda = document.querySelector(`.dia[data-date="${iso}"]`);
-                if (celda) {
-                    celda.classList.add("rango");
-                    const title = celda.getAttribute("title") || "";
-                    celda.setAttribute("title", (title ? title + "\n" : "") + v.empleado);
-                }
-            }
-            actual.setDate(actual.getDate() + 1);
-        }
-    });
+  listaVac.forEach((v) => {
+    const inicio = new Date(v.inicio);
+    const fin = new Date(v.fin);
+    
+    let actual = new Date(inicio);
+
+    while (actual <= fin) {
+      if (actual.getFullYear() === año && actual.getMonth() === mes) {
+        const iso = aISO(actual);
+        if (!mapa[iso]) mapa[iso] = new Set();
+        mapa[iso].add(v.empleado);
+      }
+      actual.setDate(actual.getDate() + 1);
+    }
+  });
+
+  // aplicar estilos a cada día con vacaciones
+  Object.entries(mapa).forEach(([iso, empleadosSet]) => {
+    const celda = document.querySelector(`.dia[data-date="${iso}"]`);
+    if (!celda) return;
+
+    const empleados = Array.from(empleadosSet);
+
+    if (empleados.length === 1) {
+      const emp = empleados[0];
+      const color = getColorForEmployee(emp);
+      celda.classList.add("rango");
+      celda.style.backgroundColor = color;
+      celda.style.color = "#ffffff";
+      celda.setAttribute("title", emp);
+    } else {
+      // conflicto: varios empleados el mismo día
+      celda.classList.add("conflicto");
+      celda.setAttribute("title", "Solapamiento: " + empleados.join(", "));
+
+      // añadir icono triangular de aviso si no está
+      if (!celda.querySelector(".warning-icon")) {
+        const icon = document.createElement("span");
+        icon.classList.add("warning-icon");
+        celda.appendChild(icon);
+      }
+    }
+
+  });
 }
 
 function abrirModal() {
-    modal.classList.add("show");
+  modal.classList.add("show");
 }
 
 document.getElementById("cerrarBtn").onclick = cerrar;
 
-// 👉 NUEVO: limpiar selección temporal (las fechas solo marcadas como seleccionadas)
+// limpiar selección temporal (fechas seleccionadas pero no guardadas)
 function limpiarSeleccionTemporal() {
-    const seleccionadas = document.querySelectorAll('.dia.seleccionado');
-    seleccionadas.forEach(celda => celda.classList.remove('seleccionado'));
+  const seleccionadas = document.querySelectorAll(".dia.seleccionado");
+  seleccionadas.forEach((celda) => celda.classList.remove("seleccionado"));
 }
 
 function cerrar() {
-    modal.classList.remove("show");
-
-    // 👉 NUEVO: al cancelar (o cerrar) quitamos las fechas seleccionadas
-    limpiarSeleccionTemporal();
-
-    fechaInicio = null;
-    fechaFin = null;
-    editIndex = null;
+  modal.classList.remove("show");
+  limpiarSeleccionTemporal();
+  fechaInicio = null;
+  fechaFin = null;
+  editIndex = null;
 }
 
 document.getElementById("guardarBtn").onclick = () => {
     const empleado = nombreEmpleadoInput.value.trim();
     if (!empleado || !fechaInicio || !fechaFin) return;
+
+    const añoVac = fechaInicio.getFullYear();
+
+    // 👉 días ya usados por este empleado en ese año (sin contar el registro que se edita)
+    const diasUsados = calcularDiasUsados(restauranteActual, empleado, añoVac, editIndex);
+
+    // 👉 días que tendría este nuevo periodo en ese año
+    const diasNuevo = contarDiasEnAnio(fechaInicio, fechaFin, añoVac);
+
+    const total = diasUsados + diasNuevo;
+
+    // 👉 Comprobación de cupo
+    if (total > CUPODIAS_ANUAL) {
+        const continuar = confirm(
+            `⚠ Este empleado superará el cupo de ${CUPODIAS_ANUAL} días en ${añoVac}.\n` +
+            `Actualmente lleva ${diasUsados} días y con este periodo llegaría a ${total}.\n\n` +
+            `¿Quieres guardar igualmente?`
+        );
+        if (!continuar) {
+            return; // no guardamos
+        }
+    }
 
     const registro = {
         empleado,
@@ -201,44 +313,110 @@ document.getElementById("guardarBtn").onclick = () => {
     generarCalendario(currentMonth, currentYear);
 };
 
-function renderTabla() {
-    const tbody = document.querySelector("#tabla-vacaciones tbody");
-    tbody.innerHTML = "";
 
-    (vacaciones[restauranteActual] || []).forEach((v, index) => {
-        const fila = document.createElement("tr");
-        fila.innerHTML = `
-            <td>${v.empleado}</td>
+function renderTabla() {
+  const tbody = document.querySelector("#tabla-vacaciones tbody");
+  tbody.innerHTML = "";
+
+  const origen = vacaciones[restauranteActual] || [];
+
+  // lista con índice real para que editar/eliminar no fallen al filtrar
+  let lista = origen.map((v, idx) => ({ v, idx }));
+
+  if (terminoBusqueda) {
+    lista = lista.filter((item) =>
+      item.v.empleado.toLowerCase().includes(terminoBusqueda)
+    );
+  }
+
+  lista.forEach((item) => {
+    const v = item.v;
+    const indexReal = item.idx;
+    const color = getColorForEmployee(v.empleado);
+
+    const fila = document.createElement("tr");
+    fila.innerHTML = `
+            <td>
+                <span class="color-dot" style="background:${color}"></span>
+                ${v.empleado}
+            </td>
             <td>${new Date(v.inicio).toLocaleDateString()}</td>
             <td>${new Date(v.fin).toLocaleDateString()}</td>
             <td>
-                <button onclick="editar(${index})">✏</button>
-                <button onclick="eliminar(${index})">🗑</button>
+                <button onclick="editar(${indexReal})">✏</button>
+                <button onclick="eliminar(${indexReal})">🗑</button>
             </td>
         `;
-        tbody.appendChild(fila);
-    });
+    tbody.appendChild(fila);
+  });
 }
 
+// puntito de color junto al nombre en la tabla (añade esto a tu CSS)
+const styleDot = document.createElement("style");
+styleDot.textContent = `
+.color-dot {
+    display:inline-block;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    margin-right:6px;
+    vertical-align:middle;
+}
+`;
+document.head.appendChild(styleDot);
+
 window.editar = (index) => {
-    const vac = vacaciones[restauranteActual][index];
-    nombreEmpleadoInput.value = vac.empleado;
-    fechaInicio = new Date(vac.inicio);
-    fechaFin = new Date(vac.fin);
-    editIndex = index;
-    abrirModal();
+  const vac = vacaciones[restauranteActual][index];
+  nombreEmpleadoInput.value = vac.empleado;
+  fechaInicio = new Date(vac.inicio);
+  fechaFin = new Date(vac.fin);
+  editIndex = index;
+  abrirModal();
 };
 
 window.eliminar = (index) => {
-    vacaciones[restauranteActual].splice(index, 1);
-    localStorage.setItem("vacaciones", JSON.stringify(vacaciones));
-    renderTabla();
-    generarCalendario(currentMonth, currentYear);
+  vacaciones[restauranteActual].splice(index, 1);
+  localStorage.setItem("vacaciones", JSON.stringify(vacaciones));
+  renderTabla();
+  generarCalendario(currentMonth, currentYear);
 };
 
-function aISO(fecha) {
-    return fecha.toISOString().slice(0, 10);
+// 👉 Devuelve cuántos días hay entre inicio y fin QUE PERTENEZCAN a ese año concreto
+function contarDiasEnAnio(inicioDate, finDate, añoObjetivo) {
+    let contador = 0;
+    const actual = new Date(inicioDate);
+
+    while (actual <= finDate) {
+        if (actual.getFullYear() === añoObjetivo) {
+            contador++;
+        }
+        actual.setDate(actual.getDate() + 1);
+    }
+    return contador;
 }
+
+// 👉 Suma de días ya usados por un empleado en un año, en un restaurante
+// excludeIndex permite ignorar el registro que estamos editando (para no contarlo dos veces)
+function calcularDiasUsados(restaurante, empleado, añoObjetivo, excludeIndex = null) {
+    let total = 0;
+    const lista = vacaciones[restaurante] || [];
+
+    lista.forEach((v, idx) => {
+        if (excludeIndex !== null && idx === excludeIndex) return;
+        if (v.empleado.toLowerCase() !== empleado.toLowerCase()) return;
+
+        const ini = new Date(v.inicio);
+        const fin = new Date(v.fin);
+        total += contarDiasEnAnio(ini, fin, añoObjetivo);
+    });
+
+    return total;
+}
+
+function aISO(fecha) {
+  return fecha.toISOString().slice(0, 10);
+}
+
 
 
 

@@ -104,6 +104,7 @@ header {
 
 /* CADA DÍA */
 .dia {
+    position: relative;              /* para colocar el icono de aviso dentro */
     padding: 10px 2px;
     background: #f2f4f8;
     border-radius: 8px;
@@ -116,18 +117,88 @@ header {
     display: flex;
     align-items: center;
     justify-content: center;
+    color: #1f2b3c;
 }
+
 .dia:hover {
-    background: #e0f1ff;
+    filter: brightness(1.04);
 }
+
+/* Selección temporal al elegir rango (antes de guardar) */
 .seleccionado {
     background: #009639 !important;
     color: white;
 }
+
+/* Día con vacaciones asignadas (color se pone por JS) */
 .rango {
-    background: #2ecc71 !important;
-    color: white;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.6);
 }
+
+/* Icono de aviso triangular tipo señal de tráfico */
+.warning-icon {
+    position: absolute;
+    bottom: 2px;
+    right: 3px;
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 12px solid #f1c40f;  /* amarillo */
+}
+
+.warning-icon::after {
+    content: "!";
+    position: absolute;
+    top: -12px;
+    left: -3px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #000;
+}
+
+
+/* BUSCADOR DE EMPLEADOS */
+#buscador-empleado {
+    margin-top: 18px;
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#buscador-empleado label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #12305a;
+    text-align: left;
+}
+
+#buscador-empleado input {
+    width: 100%;
+    max-width: 260px;
+    padding: 8px 10px;
+    border-radius: 999px;
+    border: 1px solid #c0c0c0;
+    font-size: 13px;
+    outline: none;
+    align-self: flex-start;
+}
+
+#buscador-empleado input:focus {
+    border-color: #003c8f;
+    box-shadow: 0 0 0 2px rgba(0,60,143,0.15);
+}
+
+@media (max-width: 768px) {
+    #buscador-empleado {
+        align-items: center;
+    }
+    #buscador-empleado input {
+        max-width: 100%;
+    }
+}
+
 
 /* TABLA REGISTRO */
 h3 {
@@ -172,6 +243,28 @@ td button:nth-child(1) {
 td button:nth-child(2) {
     background: #e63946;
     color: white;
+}
+/* BLOQUES DE PERIODOS POR EMPLEADO EN LA TABLA */
+.periodo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px dashed #e0e0e0;
+}
+
+.periodo-item:last-child {
+    border-bottom: none;
+}
+
+.periodo-fecha {
+    font-size: 13px;
+}
+
+.periodo-acciones button {
+    margin-left: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
 }
 
 /* MODAL */
