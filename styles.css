@@ -26,35 +26,38 @@ header {
 /* BOTONES DE RESTAURANTES */
 #restaurantes {
     text-align: center;
-    margin: 35px 0;
+    margin: 30px 0 15px 0;
 }
 #restaurantes h2 {
     margin-bottom: 15px;
+    font-weight: 500;
+    color: #1f3559;
 }
 .rest-btn {
-    margin: 8px;
-    padding: 14px 25px;
-    font-size: 16px;
+    margin: 6px;
+    padding: 12px 22px;
+    font-size: 15px;
     background: #0a54b3;
     border: none;
-    border-radius: 7px;
+    border-radius: 999px;
     color: white;
     cursor: pointer;
     transition: 0.2s;
-    box-shadow: 0 4px 6px rgba(0,0,0,.2);
+    box-shadow: 0 3px 6px rgba(0,0,0,.2);
 }
 .rest-btn:hover {
     background: #073c7d;
-    transform: scale(1.05);
+    transform: translateY(-1px);
 }
 
-/* CONTENEDOR PRINCIPAL */
+/* CONTENEDOR PRINCIPAL CALENDARIO */
 #calendario-container {
-    width: 80%;
-    margin: auto;
+    width: 100%;
+    max-width: 900px;
+    margin: 10px auto 30px auto;
     background: #ffffffee;
-    padding: 25px;
-    border-radius: 12px;
+    padding: 22px;
+    border-radius: 16px;
     box-shadow: 0 6px 18px rgba(0,0,0,.15);
 }
 
@@ -64,9 +67,15 @@ header {
     justify-content: space-between;
     align-items: center;
 }
+.navegacion button {
+    background: #e3ebff;
+    color: #003c8f;
+    font-weight: 600;
+}
 #mes-ano {
     font-weight: 600;
-    font-size: 22px;
+    font-size: 20px;
+    color: #12305a;
 }
 
 /* CABECERA DÍAS SEMANA */
@@ -74,33 +83,39 @@ header {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     margin-top: 15px;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
 }
 #weekdays div {
     text-align: center;
     font-weight: 600;
-    font-size: 13px;
-    padding: 6px 0;
+    font-size: 12px;
+    padding: 4px 0;
     color: #2f3b52;
     text-transform: uppercase;
 }
 
-/* CALENDARIO */
+/* CALENDARIO: SIEMPRE 7 COLUMNAS */
 #calendario {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    margin-top: 5px;
-    gap: 6px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin-top: 4px;
+    gap: 4px;
 }
+
+/* CADA DÍA */
 .dia {
-    padding: 14px 4px;
+    padding: 10px 2px;
     background: #f2f4f8;
     border-radius: 8px;
     text-align: center;
     font-weight: 500;
     cursor: pointer;
     transition: 0.2s;
-    font-size: 14px;
+    font-size: 13px;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 .dia:hover {
     background: #e0f1ff;
@@ -118,6 +133,8 @@ header {
 h3 {
     margin-top: 25px;
     margin-bottom: 10px;
+    font-weight: 600;
+    color: #12305a;
 }
 table {
     width: 100%;
@@ -130,19 +147,21 @@ th {
     padding: 10px;
     font-weight: 600;
     letter-spacing: .5px;
+    font-size: 13px;
 }
 td {
     padding: 8px;
     text-align: center;
     border-bottom: 1px solid #d4d4d4;
-    font-size: 15px;
+    font-size: 14px;
 }
 td button {
     margin: 2px;
     padding: 6px 10px;
     border: none;
-    border-radius: 6px;
+    border-radius: 999px;
     cursor: pointer;
+    font-size: 12px;
 }
 td button:hover {
     transform: scale(1.08);
@@ -173,7 +192,7 @@ td button:nth-child(2) {
     background: white;
     padding: 25px;
     width: 330px;
-    border-radius: 12px;
+    border-radius: 16px;
     text-align: center;
     box-shadow: 0px 7px 20px rgba(0,0,0,.3);
 }
@@ -181,16 +200,18 @@ input {
     width: 90%;
     padding: 10px;
     margin: 15px 0;
-    border-radius: 6px;
-    border: 1px solid #888;
+    border-radius: 8px;
+    border: 1px solid #c0c0c0;
     font-family: 'Poppins', sans-serif;
+    font-size: 14px;
 }
 button {
     padding: 10px 18px;
     border: none;
-    border-radius: 6px;
+    border-radius: 999px;
     cursor: pointer;
     font-family: 'Poppins', sans-serif;
+    font-size: 14px;
 }
 .btn-guardar {
     background: #27ae60;
@@ -202,27 +223,14 @@ button {
     color: white;
 }
 
-/* RESPONSIVE */
-@media (max-width: 768px) {
-    #calendario {
-        grid-template-columns: repeat(4, 1fr);
-    }
-    #calendario-container {
-        width: 95%;
-    }
-}
 
-@media (max-width: 480px) {
-    #calendario {
-        grid-template-columns: repeat(3, 1fr);
-    }
-    header {
-        font-size: 22px;
-    }
-    .rest-btn {
-        width: 90%;
-    }
-}
+
+
+
+
+
+
+
 /* SPLASH SCREEN */
 #splash {
     position: fixed;
@@ -266,4 +274,58 @@ button {
     opacity: 0.8;
 }
 
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    #restaurantes {
+        padding: 0 10px;
+    }
 
+    .rest-btn {
+        width: 100%;
+        max-width: 420px;
+        display: block;
+        margin: 6px auto;
+    }
+
+    #calendario-container {
+        width: 100%;
+        margin: 10px auto 20px auto;
+        padding: 16px;
+    }
+
+    #weekdays div {
+        font-size: 10px;
+    }
+
+    #calendario {
+        gap: 3px;
+    }
+
+    .dia {
+        padding: 7px 1px;
+        font-size: 11px;
+        border-radius: 6px;
+        min-height: 28px;
+    }
+
+    header {
+        font-size: 24px;
+        padding: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .dia {
+        padding: 5px 1px;
+        font-size: 10px;
+        min-height: 24px;
+    }
+
+    .splash-content h1 {
+        font-size: 18px;
+    }
+
+    .splash-content p {
+        font-size: 12px;
+    }
+}
