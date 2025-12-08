@@ -20,6 +20,9 @@ const modal = document.getElementById("modalVacaciones");
 const nombreEmpleadoInput = document.getElementById("nombreEmpleado");
 let editIndex = null;
 
+// 👉 NUEVO: referencia al contenedor del calendario
+const calendarioContainer = document.getElementById('calendario-container');
+
 document.querySelectorAll('.rest-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         restauranteActual = btn.dataset.restaurante;
@@ -28,8 +31,17 @@ document.querySelectorAll('.rest-btn').forEach(btn => {
         if (!vacaciones[restauranteActual]) vacaciones[restauranteActual] = [];
 
         renderTabla();
-        document.getElementById('calendario-container').classList.remove('oculto');
+
+        // 👉 NUEVO: mover el calendario justo debajo del botón pulsado
+        btn.insertAdjacentElement('afterend', calendarioContainer);
+
+        // Mostrar calendario por si estaba oculto
+        calendarioContainer.classList.remove('oculto');
+
         generarCalendario(currentMonth, currentYear);
+
+        // 👉 NUEVO: en móvil/PC, hacer scroll suave hasta el calendario
+        calendarioContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 });
 
@@ -217,6 +229,7 @@ window.eliminar = (index) => {
 function aISO(fecha) {
     return fecha.toISOString().slice(0, 10);
 }
+
 
 
 
