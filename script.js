@@ -151,10 +151,17 @@ window.addEventListener("load", () => {
   function seleccionarDia(celda, dia, mes, año) {
     const fecha = new Date(año, mes, dia);
   
-    if (!fechaInicio) {
+    // Caso 1: no hay inicio aún, o ya había inicio y fin (estábamos empezando una nueva selección)
+    if (!fechaInicio || (fechaInicio && fechaFin)) {
       fechaInicio = fecha;
+      fechaFin = null;
+      limpiarSeleccionTemporal();        // quitamos selección anterior
       celda.classList.add("seleccionado");
-    } else if (!fechaFin) {
+      return;
+    }
+  
+    // Caso 2: ya hay inicio pero no fin → elegimos fin
+    if (!fechaFin) {
       if (fecha < fechaInicio) {
         alert("La fecha final no puede ser anterior a la inicial.");
         return;
@@ -164,6 +171,7 @@ window.addEventListener("load", () => {
       abrirModal();
     }
   }
+  
   
   function marcarRangoSeleccionActual() {
     const celdas = document.querySelectorAll(".dia");
@@ -304,17 +312,24 @@ window.addEventListener("load", () => {
     if (!vacaciones[restauranteActual]) vacaciones[restauranteActual] = [];
   
     if (editIndex !== null) {
-      vacaciones[restauranteActual][editIndex] = registro;
+      // ✅ EDITAR: sustituimos el periodo antiguo por el nuevo
+      vacaciones[restauranteActual].splice(editIndex, 1, registro);
     } else {
+      // ✅ NUEVO: añadimos al final
       vacaciones[restauranteActual].push(registro);
     }
   
     localStorage.setItem("vacaciones", JSON.stringify(vacaciones));
     renderTabla();
     nombreEmpleadoInput.value = "";
+  
+    // dejamos de estar en modo edición
+    editIndex = null;
+  
     cerrar();
     generarCalendario(currentMonth, currentYear);
   };
+  
   
   function renderTabla() {
     const tbody = document.querySelector("#tabla-vacaciones tbody");
@@ -401,11 +416,25 @@ window.addEventListener("load", () => {
   window.editar = (index) => {
     const vac = vacaciones[restauranteActual][index];
     nombreEmpleadoInput.value = vac.empleado;
-    fechaInicio = parseFechaLocal(vac.inicio);
-    fechaFin = parseFechaLocal(vac.fin);
+  
+    // Llevar el calendario al mes/año de esa vacación
+    const ini = parseFechaLocal(vac.inicio);
+    currentYear = ini.getFullYear();
+    currentMonth = ini.getMonth();
+    generarCalendario(currentMonth, currentYear);
+  
+    // Guardar cuál estamos editando
     editIndex = index;
-    abrirModal();
+  
+    // Dejar que el usuario marque un nuevo rango
+    fechaInicio = null;
+    fechaFin = null;
+    limpiarSeleccionTemporal();
+  
+    calendarioContainer.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  
+  
   
   window.eliminar = (index) => {
     vacaciones[restauranteActual].splice(index, 1);
