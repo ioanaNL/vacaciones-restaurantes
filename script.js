@@ -20,7 +20,7 @@ const modal = document.getElementById("modalVacaciones");
 const nombreEmpleadoInput = document.getElementById("nombreEmpleado");
 let editIndex = null;
 
-// 👉 NUEVO: referencia al contenedor del calendario
+// 👉 referencia al contenedor del calendario
 const calendarioContainer = document.getElementById('calendario-container');
 
 document.querySelectorAll('.rest-btn').forEach(btn => {
@@ -32,7 +32,7 @@ document.querySelectorAll('.rest-btn').forEach(btn => {
 
         renderTabla();
 
-        // 👉 NUEVO: mover el calendario justo debajo del botón pulsado
+        // Mover el calendario justo debajo del botón pulsado
         btn.insertAdjacentElement('afterend', calendarioContainer);
 
         // Mostrar calendario por si estaba oculto
@@ -40,7 +40,7 @@ document.querySelectorAll('.rest-btn').forEach(btn => {
 
         generarCalendario(currentMonth, currentYear);
 
-        // 👉 NUEVO: en móvil/PC, hacer scroll suave hasta el calendario
+        // Scroll suave hasta el calendario
         calendarioContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 });
@@ -159,8 +159,18 @@ function abrirModal() {
 
 document.getElementById("cerrarBtn").onclick = cerrar;
 
+// 👉 NUEVO: limpiar selección temporal (las fechas solo marcadas como seleccionadas)
+function limpiarSeleccionTemporal() {
+    const seleccionadas = document.querySelectorAll('.dia.seleccionado');
+    seleccionadas.forEach(celda => celda.classList.remove('seleccionado'));
+}
+
 function cerrar() {
     modal.classList.remove("show");
+
+    // 👉 NUEVO: al cancelar (o cerrar) quitamos las fechas seleccionadas
+    limpiarSeleccionTemporal();
+
     fechaInicio = null;
     fechaFin = null;
     editIndex = null;
@@ -229,6 +239,7 @@ window.eliminar = (index) => {
 function aISO(fecha) {
     return fecha.toISOString().slice(0, 10);
 }
+
 
 
 
